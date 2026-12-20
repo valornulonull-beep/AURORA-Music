@@ -298,7 +298,7 @@ object PlaybackClient {
                 .setUri(Uri.fromFile(File(t.path)))
                 .setMediaMetadata(
                     MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setAlbumTitle(t.album)
-                        .setArtworkUri(t.coverPath?.let(Uri::fromFile)).build()
+                        .setArtworkUri(t.coverPath?.let { Uri.fromFile(File(it)) }).build()
                 )
                 .build()
         }
@@ -325,7 +325,7 @@ object PlaybackClient {
                 val items = tracks.map { t ->
                     MediaItem.Builder().setMediaId(t.path).setUri(Uri.fromFile(File(t.path)))
                         .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist)
-                            .setAlbumTitle(t.album).setArtworkUri(t.coverPath?.let(Uri::fromFile)).build())
+                            .setAlbumTitle(t.album).setArtworkUri(t.coverPath?.let { Uri.fromFile(File(it)) }).build())
                         .build()
                 }
                 if (items.isNotEmpty()) c.addMediaItems(items)

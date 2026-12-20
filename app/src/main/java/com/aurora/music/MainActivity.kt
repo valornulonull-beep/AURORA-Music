@@ -1375,14 +1375,18 @@ private fun TrackRow(
     }
 }
 
-private fun copyPlaylistCover(context: Context, uri: Uri, playlistId: String): String? = try {
-    val dir = File(context.filesDir, "playlist_covers").apply { mkdirs() }
-    val mime = context.contentResolver.getType(uri)
-    val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.lowercase()?.takeIf { it in setOf("jpg", "jpeg", "png", "webp") } ?: "jpg"
-    val output = File(dir, "$playlistId.$extension")
-    context.contentResolver.openInputStream(uri)?.use { input -> output.outputStream().use { input.copyTo(it) } } ?: return null
-    if (output.length() > 0L) output.absolutePath else null
-} catch (_: Exception) { null }
+private fun copyPlaylistCover(context: Context, uri: Uri, playlistId: String): String? {
+    return try {
+        val dir = File(context.filesDir, "playlist_covers").apply { mkdirs() }
+        val mime = context.contentResolver.getType(uri)
+        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+            ?.lowercase()?.takeIf { it in setOf("jpg", "jpeg", "png", "webp") } ?: "jpg"
+        val output = File(dir, "$playlistId.$extension")
+        val input = context.contentResolver.openInputStream(uri) ?: return null
+        input.use { source -> output.outputStream().use { source.copyTo(it) } }
+        if (output.length() > 0L) output.absolutePath else null
+    } catch (_: Exception) { null }
+}
 
 @Composable
 private fun CoverThumb(path: String?, modifier: Modifier = Modifier) {
@@ -1512,7 +1516,7 @@ private fun PickPlaylistDialog(
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(pl.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${Playlists.resolvedPaths(context, pl, allTracks).size} músicas", color = Muted, style = MaterialTheme.typography.bodySmall)
+                                Text(if (pl.smartRule != null) "Playlist inteligente" else "${pl.trackPaths.size} músicas", color = Muted, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -1875,9 +1879,9 @@ private fun SettingsDialog(onDismiss: () -> Unit, onShowGuide: () -> Unit, onSho
                 OutlinedButton(onClick = { folderPicker.launch(savedFolder) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.FolderOpen, null); Spacer(Modifier.width(6.dp)); Text("Exportar músicas e subpastas")
                 }
-                if (savedFolder != null) {
+                savedFolder?.let { folder ->
                     OutlinedButton(onClick = {
-                        result = if (FolderExport.openFolder(context, savedFolder)) "Abrindo a pasta exportada…" else "Este gerenciador de arquivos não aceita abrir a pasta diretamente. Abra-a pelo seletor de arquivos do Android."
+                        result = if (FolderExport.openFolder(context, folder)) "Abrindo a pasta exportada…" else "Este gerenciador de arquivos não aceita abrir a pasta diretamente. Abra-a pelo seletor de arquivos do Android."
                     }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.Folder, null); Spacer(Modifier.width(6.dp)); Text("Abrir pasta exportada")
                     }

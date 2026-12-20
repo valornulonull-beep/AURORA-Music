@@ -63,13 +63,14 @@ object LyricsStore {
         return File(dir, "$digest.lrc")
     }
 
-    fun import(context: Context, trackPath: String, uri: Uri): Boolean = try {
-        val target = file(context, trackPath)
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(target).use { output -> input.copyTo(output) }
-        } ?: return false
-        target.length() > 0L
-    } catch (_: Exception) { false }
+    fun import(context: Context, trackPath: String, uri: Uri): Boolean {
+        return try {
+            val target = file(context, trackPath)
+            val input = context.contentResolver.openInputStream(uri) ?: return false
+            input.use { source -> FileOutputStream(target).use { output -> source.copyTo(output) } }
+            target.length() > 0L
+        } catch (_: Exception) { false }
+    }
 
     fun lines(context: Context, trackPath: String): List<LyricLine> =
         content(context, trackPath)?.let(::linesFromText).orEmpty()

@@ -110,7 +110,7 @@ object Library {
     }
 
     private fun extractCover(context: Context, audio: File, bytes: ByteArray?): String? {
-        if (bytes.isNullOrEmpty()) return null
+        if (bytes == null || bytes.isEmpty()) return null
         return try {
             val dir = File(context.cacheDir, "album_art").apply { mkdirs() }
             val key = java.security.MessageDigest.getInstance("SHA-256")
