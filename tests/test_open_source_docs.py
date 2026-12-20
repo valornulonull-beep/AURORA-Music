@@ -16,8 +16,8 @@ class OpenSourceDocsTests(unittest.TestCase):
     def test_source_link_matches_version(self):
         gradle = (ROOT / "app/build.gradle.kts").read_text()
         dialog = (ROOT / "app/src/main/java/com/aurora/music/OpenSourceDialog.kt").read_text()
-        self.assertIn('versionName = "0.6.5"', gradle)
-        self.assertIn("/archive/refs/tags/v0.6.5.zip", dialog)
+        self.assertIn('versionName = "0.6.6"', gradle)
+        self.assertIn("/archive/refs/heads/release/0.6.6.zip", dialog)
 
 
 if __name__ == "__main__":

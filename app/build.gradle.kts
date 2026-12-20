@@ -23,8 +23,8 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.6.5"
+        versionCode = 16
+        versionName = "0.6.6"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -62,6 +62,22 @@ android {
     }
 }
 
+// Prepare the Android wheels before Chaquopy resolves its requirements.
+val prepareWreqWheels = tasks.register<Exec>("prepareWreqWheels") {
+    val script = rootProject.file("tools/prepare_wreq.py")
+    val output = layout.projectDirectory.dir("chaquopy-wheels").asFile
+    inputs.file(script)
+    outputs.files(
+        output.resolve("wreq-0.12.3+aurora1-cp314-abi3-android_24_arm64_v8a.whl"),
+        output.resolve("wreq-0.12.3+aurora1-cp314-abi3-android_24_x86_64.whl")
+    )
+    val python = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) "python" else "python3"
+    commandLine(python, script.absolutePath, output.absolutePath)
+}
+
+tasks.matching { it.name.startsWith("install") && it.name.endsWith("PythonRequirements") }
+    .configureEach { dependsOn(prepareWreqWheels) }
+
 // SpotAPI 2 lê apenas metadados públicos; YTMusicAPI localiza correspondências.
 // O áudio, quando autorizado e filtrado, é tratado pelo motor yt-dlp do Android.
 chaquopy {
@@ -72,7 +88,7 @@ chaquopy {
             // O wheel wreq ABI3 é baixado e validado pelo notebook Colab.
             options("--no-deps")
             options("--find-links", "$projectDir/chaquopy-wheels")
-            install("wreq==0.12.3")
+            install("wreq==0.12.3+aurora1")
             install("spotapi==2.1.3")
             install("ytmusicapi==1.12.4")
             install("mutagen==1.48.1")

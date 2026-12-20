@@ -1,4 +1,4 @@
-"""Static release-contract checks for AURORA 0.6.5.
+"""Static release-contract checks for AURORA 0.6.6.
 
 These tests verify that the Android source contains the integration points for
 requested features. They are not a substitute for an Android/Compose build or
@@ -23,8 +23,8 @@ GRADLE = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
 
 class ReleaseContractTests(unittest.TestCase):
     def test_version_is_065(self):
-        self.assertIn('versionName = "0.6.5"', GRADLE)
-        self.assertIn("versionCode = 15", GRADLE)
+        self.assertIn('versionName = "0.6.6"', GRADLE)
+        self.assertIn("versionCode = 16", GRADLE)
 
     def test_playlist_track_preselection_is_explicit_and_applied(self):
         self.assertIn("ImportSelectionDialog", MAIN)
@@ -136,7 +136,7 @@ class ReleaseContractTests(unittest.TestCase):
     def test_spotify_dependency_tree_uses_spotapi2_and_android_wreq(self):
         for token in (
             'install("spotapi==2.1.3")',
-            'install("wreq==0.12.3")',
+            'install("wreq==0.12.3+aurora1")',
             'install("ytmusicapi==1.12.4")',
             'install("requests==2.32.3")',
             'install("certifi==2026.10.19")',

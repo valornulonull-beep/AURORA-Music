@@ -1,5 +1,10 @@
 # Histórico de atualizações
 
+## 0.6.6 — correção de empacotamento
+
+- Preparação dos wheels Android de wreq com correção da importação da anotação e separação do arquivo de tipos.
+- A importação de playlists ainda precisa ser validada em um aparelho Android.
+
 ## 0.6.5 — preparação
 
 - Adicionada a área Código aberto e licenças em Ajustes, com documentos locais e opção de baixar a fonte no GitHub.

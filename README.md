@@ -6,9 +6,9 @@
 
 Organize suas faixas, monte playlists e ouça em segundo plano. O AURORA reúne ferramentas para cuidar da sua coleção e reproduzir arquivos de áudio no celular.
 
-**Android** · **Versão do projeto 0.6.5**
+**Android** · **Versão do projeto 0.6.6**
 
-> **Estado da versão 0.6.5** · O código inclui os recursos descritos abaixo. A compilação e os testes em aparelho ainda precisam ser confirmados. Não há APK oficial publicado por este documento.
+> **Estado da versão 0.6.6** · O código inclui os recursos descritos abaixo. A compilação e os testes em aparelho ainda precisam ser confirmados. Não há APK oficial publicado por este documento.
 
 ## ✨ O que você pode fazer
 
@@ -57,7 +57,7 @@ Consulte [privacidade e relatos](SECURITY.md) para conhecer os limites documenta
 
 ## 🏷️ Versões e novidades
 
-A versão descrita é **0.6.5**. Uma versão oficial deve indicar sua tag, o código correspondente e os arquivos distribuídos. Consulte o [histórico](CHANGELOG.md). A presença do número no código, por si só, não confirma uma publicação oficial. A tag planejada é `v0.6.5`.
+A versão descrita é **0.6.6**. Uma versão oficial deve indicar sua tag, o código correspondente e os arquivos distribuídos. Consulte o [histórico](CHANGELOG.md). A presença do número no código, por si só, não confirma uma publicação oficial. A ramificação de código é `release/0.6.6`.
 
 ## ❓ Perguntas frequentes
 

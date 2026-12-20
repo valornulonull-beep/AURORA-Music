@@ -7,3 +7,7 @@ local.properties
 # NUNCA publicar a chave de assinatura
 keystore/
 keystore.properties
+
+app/chaquopy-wheels/
+__pycache__/
+*.pyc
