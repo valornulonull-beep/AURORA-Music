@@ -24,7 +24,7 @@ GRADLE = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
 class ReleaseContractTests(unittest.TestCase):
     def test_version_is_065(self):
         self.assertIn('versionName = "0.6.5"', GRADLE)
-        self.assertIn("versionCode = 15", GRADLE)
+        self.assertIn("versionCode = 16", GRADLE)
 
     def test_playlist_track_preselection_is_explicit_and_applied(self):
         self.assertIn("ImportSelectionDialog", MAIN)
@@ -136,7 +136,7 @@ class ReleaseContractTests(unittest.TestCase):
     def test_spotify_dependency_tree_uses_spotapi2_and_android_wreq(self):
         for token in (
             'install("spotapi==2.1.3")',
-            'install("wreq==0.12.3")',
+            'install("wreq==0.12.3+aurora1")',
             'install("ytmusicapi==1.12.4")',
             'install("requests==2.32.3")',
             'install("certifi==2026.10.19")',
@@ -168,6 +168,13 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("private val spotifyCallsLock = Any()", BRIDGE)
         self.assertIn("synchronized(spotifyCallsLock)", BRIDGE)
         self.assertEqual(BRIDGE.count("synchronized(spotifyCallsLock)"), 4)
+
+    def test_wreq_wheel_patcher_is_part_of_the_source(self):
+        patcher = ROOT / "tools/patch_wreq_wheel.py"
+        self.assertTrue(patcher.is_file())
+        patch_source = patcher.read_text(encoding="utf-8")
+        self.assertIn("0.12.3+aurora1", patch_source)
+        self.assertIn("TYPE_CHECKING", patch_source)
 
     def test_native_spotify_dependency_targets_arm64_and_x86_64(self):
         self.assertIn('abiFilters += listOf("arm64-v8a", "x86_64")', GRADLE)
