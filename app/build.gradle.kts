@@ -23,7 +23,7 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
+        versionCode = 16
         versionName = "0.6.5"
         vectorDrawables { useSupportLibrary = true }
     }
@@ -72,7 +72,7 @@ chaquopy {
             // O wheel wreq ABI3 é baixado e validado pelo notebook Colab.
             options("--no-deps")
             options("--find-links", "$projectDir/chaquopy-wheels")
-            install("wreq==0.12.3")
+            install("wreq==0.12.3+aurora1")
             install("spotapi==2.1.3")
             install("ytmusicapi==1.12.4")
             install("mutagen==1.48.1")
