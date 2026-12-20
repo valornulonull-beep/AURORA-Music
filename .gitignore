@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+.DS_Store
+
+# NUNCA publicar a chave de assinatura
+keystore/
+keystore.properties

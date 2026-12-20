@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="aurora_music" path="Music/AURORA/" />
+    <files-path name="internal_music" path="" />
+    <cache-path name="shared_playlists" path="shared_playlists/" />
+</paths>
