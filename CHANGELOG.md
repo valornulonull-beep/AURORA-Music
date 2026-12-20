@@ -1,5 +1,11 @@
 # Histórico de atualizações
 
+## 0.6.5 — hotfix de dependência Spotify (preparação)
+
+- Adicionado patch reproduzível para evitar o import circular de StatusCode em wreq.
+- Atualizada a configuração Gradle para usar wreq 0.12.3+aurora1.
+- A compilação e a validação em dispositivo ainda estão pendentes.
+
 ## 0.6.5 — preparação
 
 - Adicionada a área Código aberto e licenças em Ajustes, com documentos locais e opção de baixar a fonte no GitHub.
