@@ -546,24 +546,25 @@ private fun AuroraScreen(
         AlertDialog(
             onDismissRequest = { importFallbackLink = null },
             title = {
-                Text(if (youtubeVerificationRequired) "Verificação do YouTube necessária" else "Não foi possível listar as faixas")
+                Text(if (youtubeVerificationRequired) "O YouTube bloqueou a prévia" else "Não foi possível listar as faixas")
             },
             text = {
                 Text(
-                    if (youtubeVerificationRequired) importPreviewError.orEmpty()
-                    else (importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") +
-                        "\n\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim."
+                    (importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") +
+                        if (youtubeVerificationRequired) {
+                            "\n\nVocê ainda pode tentar importar o link completo. O AURORA fará uma nova tentativa pelo fluxo normal de download."
+                        } else {
+                            "\n\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim."
+                        }
                 )
             },
             confirmButton = {
-                if (youtubeVerificationRequired) {
-                    TextButton(onClick = { importFallbackLink = null }) { Text("Entendi") }
-                } else {
-                    TextButton(onClick = { importFallbackLink = null; enqueueImport(link) }) { Text("Importar link completo") }
+                TextButton(onClick = { importFallbackLink = null; enqueueImport(link) }) {
+                    Text("Importar link completo")
                 }
             },
-            dismissButton = if (youtubeVerificationRequired) null else {
-                { TextButton(onClick = { importFallbackLink = null }) { Text("Cancelar") } }
+            dismissButton = {
+                TextButton(onClick = { importFallbackLink = null }) { Text("Cancelar") }
             }
         )
     }
