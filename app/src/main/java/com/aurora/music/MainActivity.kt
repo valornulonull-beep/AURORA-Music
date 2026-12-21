@@ -97,6 +97,24 @@ private data class ImportPreview(
     val tracks: List<ImportPreviewTrack>
 )
 
+/** Identifica bloqueios de acesso devolvidos pelo próprio YouTube. */
+private fun isYouTubeBotCheckError(message: String?): Boolean =
+    message?.contains("Sign in to confirm you're not a bot", ignoreCase = true) == true
+
+/** Traduz o erro técnico sem tentar contornar a verificação do serviço. */
+private fun formatImportPreviewError(error: Throwable): String {
+    val details = generateSequence(error) { it.cause }
+        .mapNotNull { it.message }
+        .joinToString("\\n")
+    return if (isYouTubeBotCheckError(details)) {
+        "O YouTube recusou temporariamente a consulta automática e exigiu uma verificação de acesso. " +
+            "Essa verificação é controlada pelo próprio YouTube e o AURORA não consegue concluí-la. " +
+            "Tente novamente mais tarde. Nenhuma música foi baixada."
+    } else {
+        details.ifBlank { "Não foi possível listar as faixas." }
+    }
+}
+
 private val auroraThemeMode = mutableStateOf("dark")
 private val auroraAccent = mutableIntStateOf(0xFF9B7BFF.toInt())
 
@@ -382,7 +400,7 @@ private fun AuroraScreen(
             val preview = try {
                 withContext(Dispatchers.IO) { buildImportPreview(context, link) }
             } catch (e: Exception) {
-                importPreviewError = e.message ?: "Não foi possível listar as faixas."
+                importPreviewError = formatImportPreviewError(e)
                 null
             } finally {
                 previewLoading = false
@@ -518,14 +536,29 @@ private fun AuroraScreen(
     )
 
     importFallbackLink?.let { link ->
+        val youtubeVerificationRequired = isYouTubeBotCheckError(importPreviewError)
         AlertDialog(
             onDismissRequest = { importFallbackLink = null },
-            title = { Text("Não foi possível listar as faixas") },
-            text = { Text((importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") + "\n\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim.") },
-            confirmButton = {
-                TextButton(onClick = { importFallbackLink = null; enqueueImport(link) }) { Text("Importar link completo") }
+            title = {
+                Text(if (youtubeVerificationRequired) "Verificação do YouTube necessária" else "Não foi possível listar as faixas")
             },
-            dismissButton = { TextButton(onClick = { importFallbackLink = null }) { Text("Cancelar") } }
+            text = {
+                Text(
+                    if (youtubeVerificationRequired) importPreviewError.orEmpty()
+                    else (importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") +
+                        "\\n\\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim."
+                )
+            },
+            confirmButton = {
+                if (youtubeVerificationRequired) {
+                    TextButton(onClick = { importFallbackLink = null }) { Text("Entendi") }
+                } else {
+                    TextButton(onClick = { importFallbackLink = null; enqueueImport(link) }) { Text("Importar link completo") }
+                }
+            },
+            dismissButton = if (youtubeVerificationRequired) null else {
+                { TextButton(onClick = { importFallbackLink = null }) { Text("Cancelar") } }
+            }
         )
     }
 
