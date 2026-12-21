@@ -471,15 +471,11 @@ class AudioDownloadWorker(
     }
 
     private fun maybeUpdateEngine() {
-        val prefs = applicationContext.getSharedPreferences("aurora", Context.MODE_PRIVATE)
-        val last = prefs.getLong("engine_updated", 0L)
-        if (System.currentTimeMillis() - last < 12 * 3600_000L) return
         try {
-            setProgressAsync(workDataOf(KEY_PROGRESS to 0, KEY_STATUS to "Atualizando o motor de download…"))
-            YoutubeDL.getInstance().updateYoutubeDL(applicationContext)
-            prefs.edit().putLong("engine_updated", System.currentTimeMillis()).apply()
+            setProgressAsync(workDataOf(KEY_PROGRESS to 0, KEY_STATUS to "Verificando atualização do motor de download…"))
+            Engine.updateIfNeeded(applicationContext)
         } catch (_: Exception) {
-            // sem internet ou falha na atualização: segue com a versão embutida
+            // Sem conexão com o servidor de versões: continua com o binário já instalado.
         }
     }
 
