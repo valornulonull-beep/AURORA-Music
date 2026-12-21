@@ -181,8 +181,9 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("formatImportPreviewError", MAIN)
         self.assertIn("Verificação do YouTube necessária", MAIN)
         self.assertIn("O AURORA não consegue concluí-la", MAIN)
-        self.assertIn('Text("Entendi")', MAIN)
         self.assertIn('Text("Importar link completo")', MAIN)
+        self.assertIn("Você ainda pode tentar importar o link completo", MAIN)
+        self.assertIn("Engine.updateIfNeeded(context)", MAIN)
 
     def test_ytdlp_is_updated_before_playlist_preview_and_download(self):
         engine = (JAVA / "AuroraApp.kt").read_text(encoding="utf-8")
