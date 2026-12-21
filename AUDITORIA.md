@@ -1,9 +1,25 @@
-# Auditoria técnica — AURORA Music 0.6.6
+# Auditoria técnica — AURORA Music 0.6.7-beta
 
-**Código auditado:** `versionCode=16`, `versionName=0.6.6`.
-**Branch:** `fix/youtube-bot-check-diagnostic`.
-**Commit auditado:** `803ba63581025393e09f6de155071884a3cf5b46`.
-**Data da auditoria:** 21/12/2026.
+**Código em revisão:** `versionCode=17`, `versionName=0.6.7-beta`.
+**Branch:** `beta/0.6.7-spotify-import-fix`.
+**Base:** PR #2, branch `fix/youtube-bot-check-diagnostic`.
+**Estado:** alteração em revisão; build e testes desta branch ainda precisam ser executados.
+**Data:** 21/12/2026.
+
+## Alteração específica da beta
+
+- A prévia Spotify já resolve os metadados para mostrar a seleção de faixas.
+- Antes, o Worker consultava o Spotify novamente após a confirmação, repetindo uma operação de rede e podendo receber uma resposta diferente ou limitada.
+- Agora, a prévia salva o JSON de metadados públicos no arquivo temporário privado da tarefa; o Worker reutiliza esse snapshot e só consulta o Spotify novamente quando o usuário escolhe importar o link completo sem prévia.
+- A alteração evita uma requisição redundante, mas não corrige por si só falhas que ocorram já na primeira consulta do Spotify.
+- O JSON temporário é removido no bloco `finally` do Worker. Nenhum token, cookie, senha ou credencial é armazenado.
+
+## Limites atuais da beta
+
+- Não foi realizado teste real do Spotify/YouTube a partir do APK.
+- Não foi realizado teste em aparelho Android físico.
+- A compatibilidade do motor com o YouTube depende das respostas do serviço e da atualização do yt-dlp; desafios de identidade não são contornados.
+- A compilação CI e os testes offline são gates necessários, não prova de funcionamento de rede ou de downloads reais.
 
 > **Estado da validação:** os 46 testes offline, a compilação sintática Python e `bash -n build_apk.sh` passaram na CI para este commit. A tarefa `:app:assembleDebug` ainda estava em andamento na última consulta. Não há APK Release, nem teste em aparelho físico concluído.
 
