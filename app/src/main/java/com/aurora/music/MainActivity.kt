@@ -187,6 +187,12 @@ private fun buildImportPreview(context: Context, link: String): ImportPreview? {
 
     Engine.ensure(context)
     if (!Engine.ready) throw IllegalStateException("Motor de mídia não iniciou: ${Engine.error ?: "erro desconhecido"}")
+    // A prévia também precisa usar um yt-dlp recente; o worker ainda atualiza antes do download.
+    try {
+        Engine.updateIfNeeded(context)
+    } catch (e: Exception) {
+        android.util.Log.w("AURORA", "Não foi possível atualizar yt-dlp antes da prévia; usando o binário instalado.", e)
+    }
     val request = com.yausername.youtubedl_android.YoutubeDLRequest(link).apply {
         addOption("--flat-playlist")
         addOption("--dump-single-json")
@@ -1940,8 +1946,7 @@ private fun SettingsDialog(onDismiss: () -> Unit, onShowGuide: () -> Unit, onSho
                         scope.launch {
                             result = try {
                                 val status = withContext(Dispatchers.IO) {
-                                    Engine.ensure(context)
-                                    YoutubeDL.getInstance().updateYoutubeDL(context)
+                                    Engine.updateIfNeeded(context, force = true)
                                 }
                                 "Atualização concluída${status?.let { " ($it)" } ?: ""}."
                             } catch (e: Exception) {
