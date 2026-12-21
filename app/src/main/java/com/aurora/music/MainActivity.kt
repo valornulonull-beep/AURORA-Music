@@ -94,7 +94,9 @@ private data class ImportPreview(
     val url: String,
     val playlistName: String,
     val provider: String,
-    val tracks: List<ImportPreviewTrack>
+    val tracks: List<ImportPreviewTrack>,
+    /** JSON resolvido na prévia para o Worker não consultar o Spotify uma segunda vez. */
+    val spotifyPayload: String? = null
 )
 
 /** Identifica bloqueios de acesso devolvidos pelo próprio YouTube. */
@@ -182,7 +184,7 @@ private fun buildImportPreview(context: Context, link: String): ImportPreview? {
             )
         }
         if (entries.isEmpty()) return null
-        return ImportPreview(link, data.optString("playlist_name", "Playlist do Spotify"), "Spotify", entries)
+        return ImportPreview(link, data.optString("playlist_name", "Playlist do Spotify"), "Spotify", entries, data.toString())
     }
 
     Engine.ensure(context)
@@ -351,17 +353,22 @@ private fun AuroraScreen(
 
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
-    fun enqueueImport(link: String, selected: List<ImportPreviewTrack> = emptyList()) {
+    fun enqueueImport(
+        link: String,
+        selected: List<ImportPreviewTrack> = emptyList(),
+        spotifyPayload: String? = null
+    ) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
-        val selectionFile = if (selected.isNotEmpty()) {
+        val selectionFile = if (selected.isNotEmpty() || !spotifyPayload.isNullOrBlank()) {
             val dir = File(context.filesDir, "download_selections").apply { mkdirs() }
             File(dir, "selection-${java.util.UUID.randomUUID()}.json").apply {
                 writeText(org.json.JSONObject()
                     .put("trackIds", org.json.JSONArray(selected.map { it.trackId }.filter { it.isNotBlank() }))
                     .put("playlistIndices", selected.map { it.playlistIndex }.filter { it > 0 }.distinct().sorted().joinToString(","))
+                    .put("spotifyPayload", spotifyPayload)
                     .toString())
             }
         } else null
@@ -573,7 +580,7 @@ private fun AuroraScreen(
         ImportSelectionDialog(
             preview = preview,
             onCancel = { importPreview = null },
-            onConfirm = { selected -> enqueueImport(preview.url, selected) }
+            onConfirm = { selected -> enqueueImport(preview.url, selected, preview.spotifyPayload) }
         )
     }
 
