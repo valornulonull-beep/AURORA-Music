@@ -22,7 +22,7 @@ GRADLE = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
 
 
 class ReleaseContractTests(unittest.TestCase):
-    def test_version_is_065(self):
+    def test_version_name_is_066(self):
         self.assertIn('versionName = "0.6.6"', GRADLE)
         self.assertIn("versionCode = 16", GRADLE)
 
@@ -176,14 +176,23 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('getBoolean("allow_any", false)', MAIN)
         self.assertIn('addOption("--match-filter", "license ~= \'Creative Commons\'")', WORKER)
 
-    def test_youtube_bot_check_has_clear_message_and_no_full_link_retry(self):
+    def test_youtube_bot_check_has_clear_message_and_keeps_explicit_fallback(self):
         self.assertIn("isYouTubeBotCheckError", MAIN)
         self.assertIn("formatImportPreviewError", MAIN)
-        self.assertIn("Verificação do YouTube necessária", MAIN)
+        self.assertIn("O YouTube bloqueou a prévia", MAIN)
         self.assertIn("O AURORA não consegue concluí-la", MAIN)
         self.assertIn('Text("Importar link completo")', MAIN)
         self.assertIn("Você ainda pode tentar importar o link completo", MAIN)
         self.assertIn("Engine.updateIfNeeded(context)", MAIN)
+
+    def test_build_config_requires_matching_python_and_prepares_wheels_early(self):
+        build_script = (ROOT / "build_apk.sh").read_text(encoding="utf-8")
+        building = (ROOT / "BUILDING.md").read_text(encoding="utf-8")
+        self.assertIn('buildPython("python3.14")', GRADLE)
+        self.assertIn('name.startsWith("generate") || name.startsWith("install")', GRADLE)
+        self.assertIn("Python 3.14", building)
+        self.assertIn("versionName", build_script)
+        self.assertNotIn("AURORA_Music_v0.6.5", build_script)
 
     def test_ytdlp_is_updated_before_playlist_preview_and_download(self):
         engine = (JAVA / "AuroraApp.kt").read_text(encoding="utf-8")
