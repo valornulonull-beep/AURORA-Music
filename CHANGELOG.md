@@ -1,5 +1,13 @@
 # Histórico de atualizações
 
+### 0.6.7-beta — versão de teste, NÃO ESTÁVEL
+
+- Baseada no trabalho de correção do motor yt-dlp e do empacotamento Python/Chaquopy.
+- A prévia do Spotify agora grava os metadados públicos resolvidos e entrega esse mesmo snapshot ao Worker, evitando consultar o Spotify uma segunda vez depois da seleção das faixas.
+- Mantém o filtro Creative Commons ativado por padrão; não remove DRM nem contorna autenticação ou verificações do YouTube.
+- **Ainda não validada em aparelho Android.** A causa-raiz da falha original de leitura do Spotify não está confirmada; esta alteração reduz uma chamada duplicada, mas não prova que a integração Spotify esteja corrigida.
+- Não substituir a versão oficial 0.6.5 por esta beta até concluir testes reais.
+
 ## Estado conhecido das versões — 20/12/2026
 
 ### 0.6.5 — versão oficial/recomendada, com limitações
