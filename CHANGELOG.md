@@ -4,6 +4,7 @@
 
 ### 0.6.5 — versão oficial/recomendada, com limitações
 
+- A Release atualmente identificada pela tag `apk-teste` corresponde à versão 0.6.5. O título da Release deve ser renomeado para **AURORA Music 0.6.5 — oficial/recomendada (Spotify indisponível)**.
 - **Spotify: NÃO FUNCIONAL.** O usuário reportou que nenhuma música ou playlist do Spotify é importada.
 - Em um teste com link de playlist do Spotify, o aplicativo exibiu a mensagem de playlist privada/removida/link inválido. Como o usuário informa que os links testados são públicos e que o problema ocorre com todas as músicas e playlists, essa mensagem não confirma que o link seja realmente inválido.
 - Em um teste com link do YouTube Music, o aplicativo exibiu: “Falha ao iniciar o Python interno do motor de mídia”.
