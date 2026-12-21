@@ -29,6 +29,27 @@ object Engine {
             Log.e("AURORA", "Falha ao inicializar o motor de mídia", e)
         }
     }
+
+    /**
+     * Mantém o executável yt-dlp atualizado antes de prévias e downloads.
+     * A biblioteca obtém o binário oficial estável e a atualização só é repetida
+     * após 12 horas; force=true é usado pelo botão manual das configurações.
+     */
+    @Synchronized
+    fun updateIfNeeded(context: Context, force: Boolean = false): YoutubeDL.UpdateStatus? {
+        val appContext = context.applicationContext
+        ensure(appContext)
+        check(ready) { "Motor de mídia não iniciou: ${error ?: "erro desconhecido"}" }
+
+        val prefs = appContext.getSharedPreferences("aurora", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val lastUpdate = prefs.getLong("engine_updated", 0L)
+        if (!force && now - lastUpdate < 12 * 3600_000L) return null
+
+        val status = YoutubeDL.getInstance().updateYoutubeDL(appContext)
+        prefs.edit().putLong("engine_updated", now).apply()
+        return status
+    }
 }
 
 class AuroraApp : Application() {
