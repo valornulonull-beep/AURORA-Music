@@ -6,7 +6,7 @@
 
 Organize suas faixas, monte playlists e ouça em segundo plano. O AURORA reúne ferramentas para cuidar da sua coleção e reproduzir arquivos de áudio no celular.
 
-**Android** · **Versão oficial/recomendada: 0.6.5**
+**Android** · **Versão oficial/recomendada: 0.6.5** · **Beta em desenvolvimento: 0.6.7-beta**
 
 > **Aviso importante — importação do Spotify indisponível:** na versão 0.6.5, a importação de músicas e playlists do Spotify não está funcionando. Não conte com o AURORA para importar conteúdo do Spotify nesta versão.
 
@@ -63,6 +63,7 @@ Consulte [privacidade e relatos](SECURITY.md) para conhecer os limites documenta
 
 - **0.6.5 — oficial/recomendada:** publicada atualmente sob a tag `apk-teste`; Spotify não funcional.
 - **0.6.6 — teste/não recomendada:** falhas relatadas em Spotify, YouTube e YouTube Music.
+- **0.6.7-beta — teste fechado:** reutiliza os metadados do Spotify obtidos na prévia para evitar uma segunda consulta. Ainda sem validação em aparelho; não recomendada como versão estável.
 
 Consulte o [histórico](CHANGELOG.md) para os detalhes e limitações conhecidos.
 

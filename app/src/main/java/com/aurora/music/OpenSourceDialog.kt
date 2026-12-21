@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 // A ramificação de versão deve corresponder ao código do APK distribuído.
 private const val REPOSITORY_URL = "https://github.com/valornulonull-beep/AURORA-Music"
-private const val SOURCE_URL = "https://github.com/valornulonull-beep/AURORA-Music/archive/refs/heads/release/0.6.6.zip"
+private const val SOURCE_URL = "https://github.com/valornulonull-beep/AURORA-Music/archive/refs/heads/beta/0.6.7-spotify-import-fix.zip"
 
 @Composable
 internal fun OpenSourceDialog(onDismiss: () -> Unit) {
@@ -49,7 +49,7 @@ internal fun OpenSourceDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (page == null) {
-                    Text("AURORA Music · 0.6.6")
+                    Text("AURORA Music · 0.6.7-beta")
                     Text("O código próprio do projeto é disponibilizado sob a GNU GPL versão 3 ou posterior. Você pode usar, modificar e redistribuir conforme os termos da licença. Componentes de terceiros mantêm suas licenças.")
                     OutlinedButton(onClick = {
                         try {

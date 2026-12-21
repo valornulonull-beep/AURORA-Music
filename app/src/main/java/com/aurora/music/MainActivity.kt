@@ -94,8 +94,28 @@ private data class ImportPreview(
     val url: String,
     val playlistName: String,
     val provider: String,
-    val tracks: List<ImportPreviewTrack>
+    val tracks: List<ImportPreviewTrack>,
+    /** JSON resolvido na prévia para o Worker não consultar o Spotify uma segunda vez. */
+    val spotifyPayload: String? = null
 )
+
+/** Identifica bloqueios de acesso devolvidos pelo próprio YouTube. */
+private fun isYouTubeBotCheckError(message: String?): Boolean =
+    message?.contains("Sign in to confirm you're not a bot", ignoreCase = true) == true
+
+/** Traduz o erro técnico sem tentar contornar a verificação do serviço. */
+private fun formatImportPreviewError(error: Throwable): String {
+    val details = generateSequence(error) { it.cause }
+        .mapNotNull { it.message }
+        .joinToString("\n")
+    return if (isYouTubeBotCheckError(details)) {
+        "O YouTube recusou temporariamente a consulta automática e exigiu uma verificação de acesso. " +
+            "Essa verificação é controlada pelo próprio YouTube e o AURORA não consegue concluí-la. " +
+            "Tente novamente mais tarde. Nenhuma música foi baixada."
+    } else {
+        details.ifBlank { "Não foi possível listar as faixas." }
+    }
+}
 
 private val auroraThemeMode = mutableStateOf("dark")
 private val auroraAccent = mutableIntStateOf(0xFF9B7BFF.toInt())
@@ -164,17 +184,23 @@ private fun buildImportPreview(context: Context, link: String): ImportPreview? {
             )
         }
         if (entries.isEmpty()) return null
-        return ImportPreview(link, data.optString("playlist_name", "Playlist do Spotify"), "Spotify", entries)
+        return ImportPreview(link, data.optString("playlist_name", "Playlist do Spotify"), "Spotify", entries, data.toString())
     }
 
     Engine.ensure(context)
     if (!Engine.ready) throw IllegalStateException("Motor de mídia não iniciou: ${Engine.error ?: "erro desconhecido"}")
+    // A prévia também precisa usar um yt-dlp recente; o worker ainda atualiza antes do download.
+    try {
+        Engine.updateIfNeeded(context)
+    } catch (e: Exception) {
+        android.util.Log.w("AURORA", "Não foi possível atualizar yt-dlp antes da prévia; usando o binário instalado.", e)
+    }
     val request = com.yausername.youtubedl_android.YoutubeDLRequest(link).apply {
         addOption("--flat-playlist")
         addOption("--dump-single-json")
         addOption("--skip-download")
         addOption("--no-warnings")
-        addOption("--no-call-home")
+        // --no-call-home foi depreciado pelo yt-dlp; não é necessário nesta consulta.
         addOption("--ignore-errors")
     }
     val raw = com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(request).out
@@ -327,17 +353,22 @@ private fun AuroraScreen(
 
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
-    fun enqueueImport(link: String, selected: List<ImportPreviewTrack> = emptyList()) {
+    fun enqueueImport(
+        link: String,
+        selected: List<ImportPreviewTrack> = emptyList(),
+        spotifyPayload: String? = null
+    ) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
-        val selectionFile = if (selected.isNotEmpty()) {
+        val selectionFile = if (selected.isNotEmpty() || !spotifyPayload.isNullOrBlank()) {
             val dir = File(context.filesDir, "download_selections").apply { mkdirs() }
             File(dir, "selection-${java.util.UUID.randomUUID()}.json").apply {
                 writeText(org.json.JSONObject()
                     .put("trackIds", org.json.JSONArray(selected.map { it.trackId }.filter { it.isNotBlank() }))
                     .put("playlistIndices", selected.map { it.playlistIndex }.filter { it > 0 }.distinct().sorted().joinToString(","))
+                    .put("spotifyPayload", spotifyPayload)
                     .toString())
             }
         } else null
@@ -382,7 +413,7 @@ private fun AuroraScreen(
             val preview = try {
                 withContext(Dispatchers.IO) { buildImportPreview(context, link) }
             } catch (e: Exception) {
-                importPreviewError = e.message ?: "Não foi possível listar as faixas."
+                importPreviewError = formatImportPreviewError(e)
                 null
             } finally {
                 previewLoading = false
@@ -518,14 +549,30 @@ private fun AuroraScreen(
     )
 
     importFallbackLink?.let { link ->
+        val youtubeVerificationRequired = isYouTubeBotCheckError(importPreviewError)
         AlertDialog(
             onDismissRequest = { importFallbackLink = null },
-            title = { Text("Não foi possível listar as faixas") },
-            text = { Text((importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") + "\n\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim.") },
-            confirmButton = {
-                TextButton(onClick = { importFallbackLink = null; enqueueImport(link) }) { Text("Importar link completo") }
+            title = {
+                Text(if (youtubeVerificationRequired) "O YouTube bloqueou a prévia" else "Não foi possível listar as faixas")
             },
-            dismissButton = { TextButton(onClick = { importFallbackLink = null }) { Text("Cancelar") } }
+            text = {
+                Text(
+                    (importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") +
+                        if (youtubeVerificationRequired) {
+                            "\n\nVocê ainda pode tentar importar o link completo. O AURORA fará uma nova tentativa pelo fluxo normal de download."
+                        } else {
+                            "\n\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim."
+                        }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { importFallbackLink = null; enqueueImport(link) }) {
+                    Text("Importar link completo")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { importFallbackLink = null }) { Text("Cancelar") }
+            }
         )
     }
 
@@ -533,7 +580,7 @@ private fun AuroraScreen(
         ImportSelectionDialog(
             preview = preview,
             onCancel = { importPreview = null },
-            onConfirm = { selected -> enqueueImport(preview.url, selected) }
+            onConfirm = { selected -> enqueueImport(preview.url, selected, preview.spotifyPayload) }
         )
     }
 
@@ -1907,8 +1954,7 @@ private fun SettingsDialog(onDismiss: () -> Unit, onShowGuide: () -> Unit, onSho
                         scope.launch {
                             result = try {
                                 val status = withContext(Dispatchers.IO) {
-                                    Engine.ensure(context)
-                                    YoutubeDL.getInstance().updateYoutubeDL(context)
+                                    Engine.updateIfNeeded(context, force = true)
                                 }
                                 "Atualização concluída${status?.let { " ($it)" } ?: ""}."
                             } catch (e: Exception) {

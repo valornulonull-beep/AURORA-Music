@@ -69,6 +69,9 @@ class AudioDownloadWorker(
         } catch (_: Exception) { emptySet() }
         val selectedPlaylistIndices = selection.optString("playlistIndices")
             .split(',').mapNotNull { it.trim().toIntOrNull()?.takeIf { index -> index > 0 } }.toSet()
+        val spotifyPayload = selection.optString("spotifyPayload")
+            .takeIf { it.isNotBlank() }
+            ?.let { raw -> runCatching { JSONObject(raw) }.getOrNull() }
         val url = inputData.getString(KEY_URL)?.trim().orEmpty()
         if (!url.startsWith("https://", true) && !url.startsWith("http://", true)) {
             return@withContext fail("Informe um link HTTP/HTTPS válido.")
@@ -92,7 +95,10 @@ class AudioDownloadWorker(
         // Spotify: SpotAPI lê metadados públicos e YTMusicAPI pesquisa correspondências.
         // O áudio autorizado é processado pelo motor yt-dlp/FFmpeg já integrado ao AURORA.
         if (isSpotifyLink(url)) {
-            return@withContext downloadSpotify(url, folder, before, processId, allowAny, selectedTrackIds, selectedPlaylistIndices)
+            return@withContext downloadSpotify(
+                url, folder, before, processId, allowAny,
+                selectedTrackIds, selectedPlaylistIndices, spotifyPayload
+            )
         }
 
         val request = YoutubeDLRequest(url).apply {
@@ -161,12 +167,13 @@ class AudioDownloadWorker(
         processId: String,
         allowAny: Boolean,
         selectedIds: Set<String>,
-        selectedPositions: Set<Int>
+        selectedPositions: Set<Int>,
+        resolvedPayload: JSONObject?
     ): Result {
         setProgressAsync(workDataOf(KEY_PROGRESS to 0, KEY_STATUS to "Lendo metadados do Spotify…"))
         setForegroundAsync(createForegroundInfo("Lendo playlist do Spotify…", 0))
 
-        val resolved = try {
+        val resolved = resolvedPayload ?: try {
             SpotifyBridge.resolve(applicationContext, spotifyUrl)
         } catch (e: Exception) {
             return fail(spotifyError(e.message ?: e.javaClass.simpleName))
@@ -471,15 +478,11 @@ class AudioDownloadWorker(
     }
 
     private fun maybeUpdateEngine() {
-        val prefs = applicationContext.getSharedPreferences("aurora", Context.MODE_PRIVATE)
-        val last = prefs.getLong("engine_updated", 0L)
-        if (System.currentTimeMillis() - last < 12 * 3600_000L) return
         try {
-            setProgressAsync(workDataOf(KEY_PROGRESS to 0, KEY_STATUS to "Atualizando o motor de download…"))
-            YoutubeDL.getInstance().updateYoutubeDL(applicationContext)
-            prefs.edit().putLong("engine_updated", System.currentTimeMillis()).apply()
+            setProgressAsync(workDataOf(KEY_PROGRESS to 0, KEY_STATUS to "Verificando atualização do motor de download…"))
+            Engine.updateIfNeeded(applicationContext)
         } catch (_: Exception) {
-            // sem internet ou falha na atualização: segue com a versão embutida
+            // Sem conexão com o servidor de versões: continua com o binário já instalado.
         }
     }
 

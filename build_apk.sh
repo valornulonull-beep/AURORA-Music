@@ -1,15 +1,37 @@
 #!/usr/bin/env bash
 # Compila o APK assinado e divide em partes de no máximo 30 MB.
-# Requer: Android SDK (ANDROID_HOME) + Gradle (ou ./gradlew) + zip.
-set -e
+# Requer: JDK 17, Android SDK 35, Gradle 8.11.1 e Python 3.14.
+set -euo pipefail
 cd "$(dirname "$0")"
-GRADLE=./gradlew; [ -x "$GRADLE" ] || GRADLE=gradle
-$GRADLE :app:assembleRelease
-APK=app/build/outputs/apk/release/app-release.apk
-mkdir -p dist && rm -f dist/AURORA_Music_v0.6.5.*
-cp "$APK" dist/AURORA_Music_v0.6.5.apk
-# Divide em partes de 30 MB (30*1024*1024 bytes): AURORA_Music_v0.6.5.apk.part01, part02...
-( cd dist && split -b 30M -d AURORA_Music_v0.6.5.apk AURORA_Music_v0.6.5.apk.part && sha256sum AURORA_Music_v0.6.5.apk > SHA256.txt )
-ls -lh dist
-echo "Para juntar:  Linux/Mac: cat AURORA_Music_v0.6.5.apk.part* > AURORA_Music_v0.6.5.apk"
-echo "              Windows:   copy /b AURORA_Music_v0.6.5.apk.part00+AURORA_Music_v0.6.5.apk.part01+... AURORA_Music_v0.6.5.apk"
+
+GRADLE=./gradlew
+if [ ! -x "$GRADLE" ]; then
+    GRADLE=gradle
+fi
+
+VERSION_NAME="$(sed -n 's/.*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+if [ -z "$VERSION_NAME" ]; then
+    echo "ERRO: não foi possível obter versionName de app/build.gradle.kts." >&2
+    exit 1
+fi
+
+"$GRADLE" :app:assembleRelease
+APK="app/build/outputs/apk/release/app-release.apk"
+if [ ! -s "$APK" ]; then
+    echo "ERRO: Gradle terminou sem gerar $APK." >&2
+    exit 1
+fi
+
+mkdir -p dist
+OUTPUT="AURORA_Music_v${VERSION_NAME}.apk"
+rm -f "dist/${OUTPUT}" "dist/${OUTPUT}.part"* "dist/SHA256_${VERSION_NAME}.txt"
+cp "$APK" "dist/${OUTPUT}"
+
+(
+    cd dist
+    split -b 30M -d "$OUTPUT" "${OUTPUT}.part"
+    sha256sum "$OUTPUT" > "SHA256_${VERSION_NAME}.txt"
+)
+
+ls -lh "dist/${OUTPUT}" "dist/${OUTPUT}.part"* "dist/SHA256_${VERSION_NAME}.txt"
+echo "Para juntar: cat ${OUTPUT}.part* > ${OUTPUT}"

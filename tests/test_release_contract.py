@@ -1,4 +1,4 @@
-"""Static release-contract checks for AURORA 0.6.6.
+"""Static release-contract checks for AURORA 0.6.7-beta.
 
 These tests verify that the Android source contains the integration points for
 requested features. They are not a substitute for an Android/Compose build or
@@ -22,9 +22,9 @@ GRADLE = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
 
 
 class ReleaseContractTests(unittest.TestCase):
-    def test_version_is_065(self):
-        self.assertIn('versionName = "0.6.6"', GRADLE)
-        self.assertIn("versionCode = 16", GRADLE)
+    def test_version_name_is_067_beta(self):
+        self.assertIn('versionName = "0.6.7-beta"', GRADLE)
+        self.assertIn("versionCode = 17", GRADLE)
 
     def test_playlist_track_preselection_is_explicit_and_applied(self):
         self.assertIn("ImportSelectionDialog", MAIN)
@@ -175,6 +175,41 @@ class ReleaseContractTests(unittest.TestCase):
     def test_default_download_filter_remains_enabled(self):
         self.assertIn('getBoolean("allow_any", false)', MAIN)
         self.assertIn('addOption("--match-filter", "license ~= \'Creative Commons\'")', WORKER)
+
+    def test_youtube_bot_check_has_clear_message_and_keeps_explicit_fallback(self):
+        self.assertIn("isYouTubeBotCheckError", MAIN)
+        self.assertIn("formatImportPreviewError", MAIN)
+        self.assertIn("O YouTube bloqueou a prévia", MAIN)
+        self.assertIn("o AURORA não consegue concluí-la", MAIN)
+        self.assertIn('Text("Importar link completo")', MAIN)
+        self.assertIn("Você ainda pode tentar importar o link completo", MAIN)
+        self.assertIn("Engine.updateIfNeeded(context)", MAIN)
+
+    def test_build_config_requires_matching_python_and_prepares_wheels_early(self):
+        build_script = (ROOT / "build_apk.sh").read_text(encoding="utf-8")
+        building = (ROOT / "BUILDING.md").read_text(encoding="utf-8")
+        self.assertIn('buildPython("python3.14")', GRADLE)
+        self.assertIn('name.startsWith("generate") || name.startsWith("install")', GRADLE)
+        self.assertIn("Python 3.14", building)
+        self.assertIn("versionName", build_script)
+        self.assertNotIn("AURORA_Music_v0.6.5", build_script)
+
+    def test_spotify_preview_metadata_is_reused_by_worker(self):
+        # Preview and download must use the same resolved public metadata snapshot.
+        # This avoids a second Spotify request after the user has selected tracks.
+        self.assertIn("spotifyPayload: String? = null", MAIN)
+        self.assertIn('.put("spotifyPayload", spotifyPayload)', MAIN)
+        self.assertIn("preview.spotifyPayload", MAIN)
+        self.assertIn('selection.optString("spotifyPayload")', WORKER)
+        self.assertIn("resolvedPayload ?: try", WORKER)
+
+    def test_ytdlp_is_updated_before_playlist_preview_and_download(self):
+        engine = (JAVA / "AuroraApp.kt").read_text(encoding="utf-8")
+        self.assertIn("fun updateIfNeeded(context: Context, force: Boolean = false)", engine)
+        self.assertIn("Engine.updateIfNeeded(context)", MAIN)
+        self.assertIn("Engine.updateIfNeeded(applicationContext)", WORKER)
+        self.assertIn("12 * 3600_000L", engine)
+        self.assertIn("updateIfNeeded(context, force = true)", MAIN)
 
 
 if __name__ == "__main__":
