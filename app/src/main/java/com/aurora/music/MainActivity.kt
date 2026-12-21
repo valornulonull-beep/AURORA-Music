@@ -105,7 +105,7 @@ private fun isYouTubeBotCheckError(message: String?): Boolean =
 private fun formatImportPreviewError(error: Throwable): String {
     val details = generateSequence(error) { it.cause }
         .mapNotNull { it.message }
-        .joinToString("\\n")
+        .joinToString("\n")
     return if (isYouTubeBotCheckError(details)) {
         "O YouTube recusou temporariamente a consulta automática e exigiu uma verificação de acesso. " +
             "Essa verificação é controlada pelo próprio YouTube e o AURORA não consegue concluí-la. " +
@@ -546,7 +546,7 @@ private fun AuroraScreen(
                 Text(
                     if (youtubeVerificationRequired) importPreviewError.orEmpty()
                     else (importPreviewError ?: "A fonte não forneceu uma prévia de playlist.") +
-                        "\\n\\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim."
+                        "\n\nNenhuma música foi baixada. Você pode tentar importar o link completo mesmo assim."
                 )
             },
             confirmButton = {
