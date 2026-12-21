@@ -6,9 +6,13 @@
 
 Organize suas faixas, monte playlists e ouça em segundo plano. O AURORA reúne ferramentas para cuidar da sua coleção e reproduzir arquivos de áudio no celular.
 
-**Android** · **Versão do projeto 0.6.6**
+**Android** · **Versão oficial/recomendada: 0.6.5**
 
-> **Estado da versão 0.6.6** · O código inclui os recursos descritos abaixo. A compilação e os testes em aparelho ainda precisam ser confirmados. Não há APK oficial publicado por este documento.
+> **Aviso importante — importação do Spotify indisponível:** na versão 0.6.5, a importação de músicas e playlists do Spotify não está funcionando. Não conte com o AURORA para importar conteúdo do Spotify nesta versão.
+
+> **Versão 0.6.6 — teste com falhas críticas:** foram relatadas falhas de importação em todas as fontes testadas: Spotify, YouTube e YouTube Music. A 0.6.6 não deve ser considerada estável nem recomendada para uso. Consulte o [histórico de atualizações](CHANGELOG.md).
+
+A classificação acima registra o estado informado nos testes de uso. Ela não significa que os problemas foram corrigidos nem substitui uma validação técnica independente.
 
 ## ✨ O que você pode fazer
 
@@ -23,7 +27,11 @@ O fade disponível faz a saída e a entrada das faixas em sequência. A sobrepos
 
 ## 🔗 Importação
 
-A integração com Spotify consulta metadados públicos de faixas, álbuns e playlists. O áudio não é obtido do Spotify. A busca de correspondências usa o YouTube Music e pode mudar conforme os serviços externos. Revise a seleção e salve apenas conteúdo que você tem direito de obter. A opção de dados móveis fica desativada por padrão.
+**Spotify:** a integração foi planejada para consultar metadados públicos de faixas, álbuns e playlists; o áudio não é obtido do Spotify. Porém, a importação de músicas e playlists está reportada como não funcional na versão 0.6.5. Na 0.6.6, também há falhas reportadas.
+
+**YouTube e YouTube Music:** na 0.6.6, há relatos de que as importações não iniciam/concluem. Na 0.6.5, uma captura de tela registra falha ao iniciar o Python interno do motor de mídia para um link do YouTube Music.
+
+Revise a seleção e salve apenas conteúdo que você tem direito de obter. A opção de dados móveis fica desativada por padrão.
 
 ## 📱 Imagens
 
@@ -31,9 +39,9 @@ As capturas de tela ainda não estão disponíveis nesta versão da documentaç�
 
 ## 🚀 Instalar e usar
 
-O projeto exige Android 8.0 ou superior e foi configurado para ARM64 e x86_64. Quando uma versão oficial estiver disponível, procure o APK na seção **Releases** do repositório e confira a versão e o código-fonte correspondente. Se não houver release, consulte as instruções de compilação.
+A **0.6.5 é a versão oficial/recomendada do projeto neste momento**, com a limitação explícita de que Spotify não funciona. A **0.6.6 é uma versão de teste com falhas críticas relatadas** e não é recomendada para uso. Antes de instalar, confira a seção [Releases](https://github.com/valornulonull-beep/AURORA-Music/releases) e leia o aviso da versão correspondente. Não considere um APK de teste como versão estável.
 
-Após instalar uma versão disponibilizada pelo projeto, abra o AURORA e adicione seus arquivos de áudio. Use a Biblioteca para buscar faixas e o player para controlar a reprodução.
+O projeto exige Android 8.0 ou superior e foi configurado para ARM64 e x86_64. A compatibilidade real depende do dispositivo e da validação do APK.
 
 ## 🛠️ Código-fonte e compilação
 
@@ -57,12 +65,18 @@ Consulte [privacidade e relatos](SECURITY.md) para conhecer os limites documenta
 
 ## 🏷️ Versões e novidades
 
-A versão descrita é **0.6.6**. Uma versão oficial deve indicar sua tag, o código correspondente e os arquivos distribuídos. Consulte o [histórico](CHANGELOG.md). A presença do número no código, por si só, não confirma uma publicação oficial. A ramificação de código é `release/0.6.6`.
+- **0.6.5 — oficial/recomendada:** Spotify não funcional; demais recursos devem ser avaliados conforme os testes disponíveis.
+- **0.6.6 — teste/não recomendada:** falhas relatadas em Spotify, YouTube e YouTube Music.
+
+Consulte o [histórico](CHANGELOG.md) para os detalhes e limitações conhecidos. A indicação de versão recomendada descreve o estado do projeto e não comprova, por si só, a existência de um APK oficial publicado.
 
 ## ❓ Perguntas frequentes
 
-**O AURORA baixa áudio do Spotify?**  
-Não. A integração consulta metadados públicos para ajudar a identificar faixas.
+**O AURORA importa músicas ou playlists do Spotify?**  
+Não no estado atual conhecido. Na 0.6.5, a importação está reportada como não funcional. A 0.6.6 também apresenta falhas.
+
+**A 0.6.6 é recomendada?**  
+Não. É uma versão de teste com falhas reportadas nas importações do Spotify, YouTube e YouTube Music.
 
 **Posso modificar e compartilhar o aplicativo?**  
 As condições dependem das licenças aplicáveis. Consulte [LICENSE](LICENSE) e [avisos de terceiros](THIRD_PARTY_NOTICES.md). Componentes de terceiros mantêm suas licenças.
@@ -72,9 +86,6 @@ Procure a tag indicada na release e abra os arquivos dessa tag. Veja [Código-fo
 
 **As letras aparecem automaticamente?**  
 É possível importar arquivos locais LRC ou TXT. A busca automática de letras não está disponível.
-
-**O aplicativo funciona em qualquer aparelho?**  
-A configuração atual prevê Android 8.0 ou superior em ARM64 ou x86_64. A compatibilidade real depende do dispositivo e da validação do APK.
 
 ## 💜 Créditos
 
