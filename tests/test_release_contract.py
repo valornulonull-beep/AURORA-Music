@@ -1,4 +1,4 @@
-"""Static release-contract checks for AURORA 0.6.6.
+"""Static release-contract checks for AURORA 0.6.7-beta.
 
 These tests verify that the Android source contains the integration points for
 requested features. They are not a substitute for an Android/Compose build or
@@ -22,9 +22,9 @@ GRADLE = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
 
 
 class ReleaseContractTests(unittest.TestCase):
-    def test_version_name_is_066(self):
-        self.assertIn('versionName = "0.6.6"', GRADLE)
-        self.assertIn("versionCode = 16", GRADLE)
+    def test_version_name_is_067_beta(self):
+        self.assertIn('versionName = "0.6.7-beta"', GRADLE)
+        self.assertIn("versionCode = 17", GRADLE)
 
     def test_playlist_track_preselection_is_explicit_and_applied(self):
         self.assertIn("ImportSelectionDialog", MAIN)
@@ -193,6 +193,15 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("Python 3.14", building)
         self.assertIn("versionName", build_script)
         self.assertNotIn("AURORA_Music_v0.6.5", build_script)
+
+    def test_spotify_preview_metadata_is_reused_by_worker(self):
+        # Preview and download must use the same resolved public metadata snapshot.
+        # This avoids a second Spotify request after the user has selected tracks.
+        self.assertIn("spotifyPayload: String? = null", MAIN)
+        self.assertIn('.put("spotifyPayload", spotifyPayload)', MAIN)
+        self.assertIn("preview.spotifyPayload", MAIN)
+        self.assertIn('selection.optString("spotifyPayload")', WORKER)
+        self.assertIn("resolvedPayload ?: try", WORKER)
 
     def test_ytdlp_is_updated_before_playlist_preview_and_download(self):
         engine = (JAVA / "AuroraApp.kt").read_text(encoding="utf-8")
