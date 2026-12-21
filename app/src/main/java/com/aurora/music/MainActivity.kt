@@ -174,7 +174,7 @@ private fun buildImportPreview(context: Context, link: String): ImportPreview? {
         addOption("--dump-single-json")
         addOption("--skip-download")
         addOption("--no-warnings")
-        addOption("--no-call-home")
+        // --no-call-home foi depreciado pelo yt-dlp; não é necessário nesta consulta.
         addOption("--ignore-errors")
     }
     val raw = com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(request).out
