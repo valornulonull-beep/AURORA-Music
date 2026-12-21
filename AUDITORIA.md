@@ -1,6 +1,51 @@
-# Auditoria técnica — AURORA Music 0.6.3
+# Auditoria técnica — AURORA Music 0.6.6
 
-**Versão:** `versionCode=13`, `versionName=0.6.3`.
+**Código auditado:** `versionCode=16`, `versionName=0.6.6`.
+**Branch:** `fix/youtube-bot-check-diagnostic`.
+**Commit auditado:** `803ba63581025393e09f6de155071884a3cf5b46`.
+**Data da auditoria:** 21/12/2026.
+
+> **Estado da validação:** os 46 testes offline, a compilação sintática Python e `bash -n build_apk.sh` passaram na CI para este commit. A tarefa `:app:assembleDebug` ainda estava em andamento na última consulta. Não há APK Release, nem teste em aparelho físico concluído.
+
+## Auditoria 1 — diagnóstico e correções
+
+Foram identificados e corrigidos:
+- A documentação permitia qualquer Python 3, embora o Chaquopy esteja configurado para Python 3.14. O build agora declara `buildPython("python3.14")` e o guia exige a mesma versão no host.
+- Os wheels Android de `wreq` eram preparados antes das tarefas de instalação, mas não explicitamente antes da geração dos requisitos. O hook agora cobre tarefas `generate...` e `install...` de `PythonRequirements`.
+- `build_apk.sh` nomeava o artefato como 0.6.5, apesar do Gradle declarar 0.6.6. O script agora lê `versionName` do Gradle e verifica se o APK foi produzido.
+- Não havia CI de build Android. Foi criado o workflow `Android CI`, com JDK 17, Python 3.14, Android SDK 35, testes offline, compileall, verificação shell e `assembleDebug`.
+- O setup antigo do SDK tentava instalar o pacote removido `tools`. O workflow migrou para `android-actions/setup-android@v4` e solicita apenas `platform-tools`, instalando depois plataforma e build-tools necessários.
+- Um teste estático estava com nome/mensagem desatualizados; foi alinhado ao comportamento atual do diálogo e à preservação do fallback de link completo.
+
+## Auditoria 2 — revisão após as correções
+
+A segunda passada releu o Gradle, o script de build, o workflow, o guia e os contratos de teste:
+- Python host/runtime: declarado como 3.14 nos dois lados.
+- Preparação dos wheels: dependência explícita para as tarefas de geração e instalação.
+- Empacotamento: usa o número de versão do Gradle, sem nome fixo 0.6.5.
+- CI: configuração do SDK e Gradle passou; os 46 testes offline passaram; `compileall` passou; `bash -n` passou.
+- A compilação Android Debug é o único passo de CI ainda não concluído no último estado consultado.
+
+## Limites da conclusão
+
+Esta auditoria **não atribui 99% de probabilidade de funcionamento**. Não há base estatística para esse número. Ainda faltam:
+- Resultado verde de `:app:assembleDebug` e verificação do APK/artefato.
+- Instalação e teste em pelo menos um dispositivo ARM64 real.
+- Teste de YouTube e YouTube Music com o mesmo URL que falhou, comparando prévia e download.
+- Teste de Spotify: metadados de playlist longa, seleção de faixas, correspondência YouTube Music e filtro Creative Commons.
+- Testes de cancelamento, retomada, rede instável, dois downloads simultâneos, armazenamento livre, reinício do app e preservação da biblioteca.
+- Testes de playback, notificação, equalizador e exportação SAF em aparelhos diferentes.
+
+Uma CI verde prova que o código compila no ambiente usado; não prova disponibilidade contínua do YouTube, Spotify, redes móveis ou APIs de terceiros. A mensagem `Sign in to confirm you're not a bot` é uma resposta do YouTube e não deve ser considerada resolvida por mera atualização do executável.
+
+O filtro Creative Commons permanece ativo por padrão. Faixas sem licença identificada podem ser recusadas, mesmo quando outro cliente yt-dlp lista seus formatos. Isso é uma diferença deliberada de política do aplicativo, não evidência isolada de falha técnica.
+
+## Status de publicação
+
+As alterações permanecem nesta branch e no PR #2 em revisão. A `main`, a Release oficial e os APKs publicados não foram substituídos. O workflow atual só gera APK Debug; não publica Release nem usa chaves de assinatura.
+
+---
+
 
 Esta auditoria separa integrações presentes no código, testes offline e validações que dependem do ambiente Android. Não presume build nem execução em aparelho.
 
@@ -52,7 +97,7 @@ Esta auditoria separa integrações presentes no código, testes offline e valid
 
 `python -m unittest discover -s tests -v`
 
-- **39 testes passaram**: 14 testes do adaptador Spotify/YTMusic com clientes simulados e 25 verificações estáticas de integração Android, versão, dependências, concorrência e configurações.
+- **46 testes passaram** na execução mais recente da CI deste commit: testes do adaptador Spotify/YTMusic com clientes simulados, preparação do wheel, contratos estáticos de integração Android, versão, dependências, concorrência e configurações.
 - Adaptador Spotify: playlist com ordem e músicas repetidas, itens que não são faixas, playlist vazia, faixa individual, álbum, URL inválida, dependências ausentes, metadados, imagem e correspondência YTMusic forte/fraca.
 - Os testes não consultam Spotify/YouTube reais nem baixam áudio.
 - As verificações de dependência em teste usam importadores simulados; não provam que os wheels foram instalados dentro do Android.
@@ -68,7 +113,8 @@ Validações adicionais previstas/realizadas no pacote final:
 
 ## Validações pendentes
 
-- `:app:assembleRelease` com Gradle, Android SDK, JDK e wheels Chaquopy no Colab.
+- `:app:assembleDebug` ainda estava em execução na última consulta da CI; verificar o resultado final.
+- `:app:assembleRelease` com Gradle, Android SDK, JDK e wheels Chaquopy em ambiente de distribuição.
 - Importação real de SpotAPI/wreq dentro do APK e leitura da playlist pública Projeto Sola no aparelho.
 - Testes reais de preview Spotify, lista longa, busca de correspondências YTMusic e limites/rate limits dos serviços.
 - Testes de dois downloads em paralelo em aparelho real, cancelamento, retomada e estabilidade térmica/memória.
