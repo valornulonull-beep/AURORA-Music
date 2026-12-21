@@ -33,13 +33,9 @@ O fade disponível faz a saída e a entrada das faixas em sequência. A sobrepos
 
 Revise a seleção e salve apenas conteúdo que você tem direito de obter. A opção de dados móveis fica desativada por padrão.
 
-## 📱 Imagens
-
-As capturas de tela ainda não estão disponíveis nesta versão da documentação. Quando houver imagens reais do aplicativo, elas poderão ser incluídas aqui com texto alternativo.
-
 ## 🚀 Instalar e usar
 
-A **0.6.5 é a versão oficial/recomendada do projeto neste momento**, com a limitação explícita de que Spotify não funciona. A **0.6.6 é uma versão de teste com falhas críticas relatadas** e não é recomendada para uso. Antes de instalar, confira a seção [Releases](https://github.com/valornulonull-beep/AURORA-Music/releases) e leia o aviso da versão correspondente. Não considere um APK de teste como versão estável.
+A **0.6.5 é a versão oficial/recomendada do projeto neste momento**, com a limitação explícita de que Spotify não funciona. O APK correspondente está atualmente na Release com a tag `apk-teste`; o nome dessa Release ainda precisa ser renomeado para identificar corretamente a versão 0.6.5. A **0.6.6 é uma versão de teste com falhas críticas relatadas** e não é recomendada para uso. Confira a seção [Releases](https://github.com/valornulonull-beep/AURORA-Music/releases) e leia o aviso da versão correspondente.
 
 O projeto exige Android 8.0 ou superior e foi configurado para ARM64 e x86_64. A compatibilidade real depende do dispositivo e da validação do APK.
 
@@ -65,10 +61,10 @@ Consulte [privacidade e relatos](SECURITY.md) para conhecer os limites documenta
 
 ## 🏷️ Versões e novidades
 
-- **0.6.5 — oficial/recomendada:** Spotify não funcional; demais recursos devem ser avaliados conforme os testes disponíveis.
+- **0.6.5 — oficial/recomendada:** publicada atualmente sob a tag `apk-teste`; Spotify não funcional.
 - **0.6.6 — teste/não recomendada:** falhas relatadas em Spotify, YouTube e YouTube Music.
 
-Consulte o [histórico](CHANGELOG.md) para os detalhes e limitações conhecidos. A indicação de versão recomendada descreve o estado do projeto e não comprova, por si só, a existência de um APK oficial publicado.
+Consulte o [histórico](CHANGELOG.md) para os detalhes e limitações conhecidos.
 
 ## ❓ Perguntas frequentes
 
