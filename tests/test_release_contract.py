@@ -184,6 +184,14 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('Text("Entendi")', MAIN)
         self.assertIn('Text("Importar link completo")', MAIN)
 
+    def test_ytdlp_is_updated_before_playlist_preview_and_download(self):
+        engine = (JAVA / "AuroraApp.kt").read_text(encoding="utf-8")
+        self.assertIn("fun updateIfNeeded(context: Context, force: Boolean = false)", engine)
+        self.assertIn("Engine.updateIfNeeded(context)", MAIN)
+        self.assertIn("Engine.updateIfNeeded(applicationContext)", WORKER)
+        self.assertIn("12 * 3600_000L", engine)
+        self.assertIn("updateIfNeeded(context, force = true)", MAIN)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
