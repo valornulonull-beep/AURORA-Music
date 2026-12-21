@@ -176,6 +176,14 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('getBoolean("allow_any", false)', MAIN)
         self.assertIn('addOption("--match-filter", "license ~= \'Creative Commons\'")', WORKER)
 
+    def test_youtube_bot_check_has_clear_message_and_no_full_link_retry(self):
+        self.assertIn("isYouTubeBotCheckError", MAIN)
+        self.assertIn("formatImportPreviewError", MAIN)
+        self.assertIn("Verificação do YouTube necessária", MAIN)
+        self.assertIn("O AURORA não consegue concluí-la", MAIN)
+        self.assertIn('Text("Entendi")', MAIN)
+        self.assertIn('Text("Importar link completo")', MAIN)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
