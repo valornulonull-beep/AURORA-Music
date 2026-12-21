@@ -180,7 +180,7 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("isYouTubeBotCheckError", MAIN)
         self.assertIn("formatImportPreviewError", MAIN)
         self.assertIn("O YouTube bloqueou a prévia", MAIN)
-        self.assertIn("O AURORA não consegue concluí-la", MAIN)
+        self.assertIn("o AURORA não consegue concluí-la", MAIN)
         self.assertIn('Text("Importar link completo")', MAIN)
         self.assertIn("Você ainda pode tentar importar o link completo", MAIN)
         self.assertIn("Engine.updateIfNeeded(context)", MAIN)
